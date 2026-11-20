@@ -188,7 +188,7 @@ enum Cheats {
 
     /// The main window's line next to its Mods & Cheats… button.
     static func summary(mods: Int, cheats: Int) -> String {
-        if mods == 0 && cheats == 0 { return "No mods or cheats" }
+        if mods == 0 && cheats == 0 { return "无模组或作弊" }
         var parts: [String] = []
         if mods > 0 { parts.append(mods == 1 ? "1 mod" : "\(mods) mods") }
         if cheats > 0 { parts.append(cheats == 1 ? "1 cheat" : "\(cheats) cheats") }

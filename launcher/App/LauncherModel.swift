@@ -250,7 +250,7 @@ final class LauncherModel: ObservableObject {
             alert.messageText = "Bloodborne needs Rosetta 2"
             alert.informativeText = "The game runs its original PlayStation 4 code through Rosetta 2, Apple's translator for Intel code. Install it now? (macOS asks for an administrator password.)"
             alert.addButton(withTitle: "Install")
-            alert.addButton(withTitle: "Cancel")
+            alert.addButton(withTitle: "取消")
             guard alert.runModal() == .alertFirstButtonReturn else { onExit?(-1); return }
             guard GameRunner.installRosetta() else {
                 exitMessage = "Rosetta 2 was not installed. In Terminal, run: softwareupdate --install-rosetta"
@@ -263,7 +263,7 @@ final class LauncherModel: ObservableObject {
             alert.messageText = "The save folder is not available"
             alert.informativeText = problem
             alert.addButton(withTitle: "Use Default")
-            alert.addButton(withTitle: "Cancel")
+            alert.addButton(withTitle: "取消")
             guard alert.runModal() == .alertFirstButtonReturn else { onExit?(-1); return }
             config.saveDir = nil
             save()
@@ -314,7 +314,7 @@ final class LauncherModel: ObservableObject {
             alert.messageText = "Run the benchmark?"
             alert.informativeText = "The game starts twice, about 6 minutes in all: a recorded walk through Central Yharnam, then 30 seconds standing still without a frame cap. Don't touch the game window, the keyboard or a controller while it runs: the walk is replayed, and any input would change it.\n\nThe benchmark uses its own save and fixed settings (1920 × 1080, upscaler off, windowed). Your saves and settings are not changed. The results open here when it's done."
             alert.addButton(withTitle: "Start Benchmark")
-            alert.addButton(withTitle: "Cancel")
+            alert.addButton(withTitle: "取消")
             guard alert.runModal() == .alertFirstButtonReturn else { return }
         }
         let job = BenchmarkRunner.Job(layout: layout, gameDir: game, dataDir: dataDir,
@@ -355,7 +355,7 @@ final class LauncherModel: ObservableObject {
             alert.messageText = "Your save could not be backed up"
             alert.informativeText = "The launcher backs up your save before this launch (\(reason.label.lowercased())), and copying \(saveDir.path) to \(backups.path) failed: \(error.localizedDescription)"
             alert.addButton(withTitle: "Play Anyway")
-            alert.addButton(withTitle: "Cancel")
+            alert.addButton(withTitle: "取消")
             return alert.runModal() == .alertFirstButtonReturn
         }
     }
@@ -444,7 +444,7 @@ final class LauncherModel: ObservableObject {
         alert.messageText = "Restore the saves from \(entry.name)?"
         alert.informativeText = "Your current saves are backed up first (\"\(SaveBackupReason.restore.label)\" in the list), then replaced by this backup's."
         alert.addButton(withTitle: "Restore")
-        alert.addButton(withTitle: "Cancel")
+        alert.addButton(withTitle: "取消")
         guard alert.runModal() == .alertFirstButtonReturn else { return }
         do {
             try SaveBackup.restore(entry, saveFolder: saveDir, backups: backupDir, version: appVersion)
@@ -460,7 +460,7 @@ final class LauncherModel: ObservableObject {
         alert.messageText = "Delete the backup from \(entry.name)?"
         alert.informativeText = "It is moved to the Trash."
         alert.addButton(withTitle: "Delete")
-        alert.addButton(withTitle: "Cancel")
+        alert.addButton(withTitle: "取消")
         guard alert.runModal() == .alertFirstButtonReturn else { return }
         do {
             try FileManager.default.trashItem(at: entry.folder, resultingItemURL: nil)
@@ -680,7 +680,7 @@ final class LauncherModel: ObservableObject {
                 It installs as a second app, Bloodborne Beta, next to this one: this version stays, and the launcher's Play Beta starts the beta. Before every beta launch your saves are backed up; in the beta you can also give it its own copy of the saves. While online play is on, mods and cheats are off.
                 """
             alert.addButton(withTitle: "Join the Beta")
-            alert.addButton(withTitle: "Cancel")
+            alert.addButton(withTitle: "取消")
             guard alert.runModal() == .alertFirstButtonReturn else { return }
         } else if let otherApp {
             alert.messageText = "Move Bloodborne Beta to the Trash?"

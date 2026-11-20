@@ -8,13 +8,13 @@ enum Upscaler: String, CaseIterable, Identifiable {
     var id: String { rawValue }
     var label: String {
         switch self {
-        case .off: "Off"
+        case .off: "关闭"
         case .fsr3: "FSR 3.1"
         case .fsr4: "FSR 4"
         case .fsr411: "FSR 4.1.1"
         case .taa: "TAA"
         case .metalfx: "MetalFX"
-        case .metalfx_spatial: "MetalFX Spatial"
+        case .metalfx_spatial: "MetalFX 空间"
         }
     }
     /// The quality level sets the render size (TAA always renders at the output size).
@@ -38,8 +38,8 @@ enum GameTiming: String, CaseIterable, Identifiable {
     var id: String { rawValue }
     var label: String {
         switch self {
-        case .fixed: "Fixed steps"
-        case .variable: "Variable"
+        case .fixed: "固定步长"
+        case .variable: "可变"
         }
     }
 }
@@ -49,9 +49,9 @@ enum ShaderCompile: String, CaseIterable, Identifiable {
     var id: String { rawValue }
     var label: String {
         switch self {
-        case .balanced: "Balanced"
-        case .wait: "Wait (no pop-in, stutters)"
-        case .skip: "Skip (never stutters, pop-in)"
+        case .balanced: "平衡"
+        case .wait: "等待（无突然加载，会卡顿）"
+        case .skip: "跳过（不卡顿，会出现突然加载）"
         }
     }
 }
@@ -63,7 +63,7 @@ enum ModelDetail: Int, CaseIterable, Identifiable {
     var label: String {
         switch self {
         case .highest: "Highest"
-        case .gameDefault: "Game default"
+        case .gameDefault: "游戏默认"
         case .lower: "Lower"
         case .lowest: "Lowest"
         }
@@ -77,8 +77,8 @@ enum LiveResolution: String, CaseIterable, Identifiable {
     var label: String {
         switch self {
         case .auto: "Auto"
-        case .off: "Off"
-        case .on: "On"
+        case .off: "关闭"
+        case .on: "开"
         }
     }
 }
@@ -95,16 +95,16 @@ struct Effect: Identifiable {
 struct GameSettings: Equatable {
     /// gpu/shim/bbport_settings.h Effects (without the debug ones), same defaults.
     static let effects = [
-        Effect(key: "effect_dof", label: "Depth of field", defaultOn: true),
-        Effect(key: "effect_motion_blur", label: "Motion blur", defaultOn: true),
-        Effect(key: "effect_chromatic_aberration", label: "Chromatic aberration", defaultOn: true),
-        Effect(key: "effect_ssao", label: "Ambient occlusion (SSAO)", defaultOn: true),
-        Effect(key: "effect_dynamic_shadows", label: "Shadows from dynamic lights", defaultOn: true),
-        Effect(key: "effect_ssr", label: "Screen-space reflections (not in the original)", defaultOn: false),
-        Effect(key: "effect_game_aa", label: "The game's own anti-aliasing", defaultOn: true),
-        Effect(key: "skip_intro", label: "Skip intro videos", defaultOn: false),
-        Effect(key: "debug_camera", label: "Free camera (Cross + L3)", defaultOn: false),
-        Effect(key: "debug_menu", label: "Debug menu (needs font files)", defaultOn: false),
+        Effect(key: "effect_dof", label: "景深", defaultOn: true),
+        Effect(key: "effect_motion_blur", label: "动态模糊", defaultOn: true),
+        Effect(key: "effect_chromatic_aberration", label: "色差", defaultOn: true),
+        Effect(key: "effect_ssao", label: "环境光遮蔽（SSAO）", defaultOn: true),
+        Effect(key: "effect_dynamic_shadows", label: "动态光源阴影", defaultOn: true),
+        Effect(key: "effect_ssr", label: "屏幕空间反射（非原作）", defaultOn: false),
+        Effect(key: "effect_game_aa", label: "游戏自带抗锯齿", defaultOn: true),
+        Effect(key: "skip_intro", label: "跳过开场视频", defaultOn: false),
+        Effect(key: "debug_camera", label: "自由相机（× + L3）", defaultOn: false),
+        Effect(key: "debug_menu", label: "调试菜单（需字体文件）", defaultOn: false),
     ]
     static var visualEffects: [Effect] { effects.filter { $0.key != "skip_intro" && !$0.key.hasPrefix("debug_") } }
     static var debugEffects: [Effect] { effects.filter { $0.key.hasPrefix("debug_") } }

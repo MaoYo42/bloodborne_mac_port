@@ -22,29 +22,29 @@ struct ControlsView: View {
     var body: some View {
         HStack(alignment: .top, spacing: 0) {
             Form {
-                Section("Mouse") {
-                    Toggle("Mouse camera", isOn: $model.settings.mouseLook)
-                        .help("Click in the game window to turn the camera with the mouse; \u{2318} gives the cursor back. Controllers always work.")
+                Section("鼠标") {
+                    Toggle("鼠标控制视角", isOn: $model.settings.mouseLook)
+                        .help("在游戏窗口中点击即可用鼠标转动视角；\u{2318} 可找回光标。手柄始终可用。")
                     NumberSlider(label: "Sensitivity", value: $model.settings.mouseSensitivity, range: 0.1...10, format: "%.1f",
                                  help: "How far the camera turns for a mouse movement.")
                     NumberSlider(label: "Vertical speed", value: $model.settings.mouseVertical, range: 0.25...4, format: "%.2f\u{00D7}",
                                  help: "How fast the camera turns up and down, relative to left and right.")
-                    Toggle("Invert vertical", isOn: $model.settings.mouseInvertY)
-                    Text("Turning still too slow? Raise Camera speed in the game's own options too. Mouse buttons and the wheel reach the game while it holds the cursor. The in-game menu (\u{2318},) has these sliders too, live.")
+                    Toggle("反转垂直方向", isOn: $model.settings.mouseInvertY)
+                    Text("还是觉得太慢？可在游戏自带设置里同时调高「镜头速度」。游戏锁定光标时，鼠标按键和滚轮依然可用。游戏内菜单（\u{2318},）也有同样的滑块，且实时生效。")
                         .font(.caption).foregroundStyle(.secondary)
                 }
-                Section("Keyboard") {
-                    Toggle("Camera keys are the d-pad with the mouse camera", isOn: $model.settings.cameraKeysDpad)
+                Section("键盘") {
+                    Toggle("开启鼠标控制视角后，镜头键等同于十字键", isOn: $model.settings.cameraKeysDpad)
                         .disabled(!model.settings.mouseLook)
-                        .help("While the mouse turns the camera, the camera keys (the arrow keys by default) scroll menus and switch weapons and items instead.")
+                        .help("鼠标控制视角时，镜头键（默认方向键）改为滚动菜单、切换武器与道具。")
                 }
-                Section("Controller") {
-                    Toggle("L3 + R3 opens the in-game menu", isOn: $model.settings.padMenuCombo)
-                        .help("Pressing both sticks in opens the settings menu during play. Turn it off if you press them by accident; \u{2318}, still opens it.")
+                Section("手柄") {
+                    Toggle("L3 + R3 打开游戏内菜单", isOn: $model.settings.padMenuCombo)
+                        .help("游戏中同时按下两个摇杆可打开设置菜单。若容易误触可关闭；\u{2318}, 仍可打开。")
                     LabeledContent(model.settings.padBindings.isDefault ? "Buttons as on a PlayStation pad" : "Buttons remapped") {
                         Button("Controller Buttons\u{2026}") { showPadButtons = true }
                     }
-                    .help("Choose what each controller button does in the game.")
+                    .help("设置游戏中每个手柄按键的功能。")
                 }
                 groups(["Movement", "Camera"])
             }
@@ -53,10 +53,10 @@ struct ControlsView: View {
                 groups(["Combat", "Actions", "D-pad", "Menus"])
                 Section {
                     HStack {
-                        Text("A key can do several things; \u{2318} is kept for Mac shortcuts.")
+                        Text("一个按键可以承担多个功能；\u{2318} 保留给 Mac 快捷键。")
                             .font(.caption).foregroundStyle(.secondary)
                         Spacer()
-                        Button("Reset to Defaults") { model.settings.bindings = Bindings() }
+                        Button("恢复默认") { model.settings.bindings = Bindings() }
                             .disabled(model.settings.bindings.isDefault)
                     }
                 }
@@ -97,7 +97,7 @@ struct ControlsView: View {
             HStack(spacing: 4) {
                 if !shared.isEmpty {
                     Image(systemName: "exclamationmark.triangle").foregroundStyle(.orange)
-                        .help("Also used by: " + shared.map { "\($0.group) \u{2013} \($0.label)" }.joined(separator: ", "))
+                        .help("同时用于：" + shared.map { "\($0.group) \u{2013} \($0.label)" }.joined(separator: ", "))
                 }
                 ForEach(0..<shown, id: \.self) { slot in
                     let name = slot < names.count ? names[slot] : nil
@@ -134,7 +134,7 @@ private struct PadButtonsSheet: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
-            Text("Controller Buttons").font(.headline)
+            Text("手柄按键").font(.headline)
             Text(controller.map { "\($0): click a slot, then press the button you want for it." }
                  ?? "Connect a controller, then click a slot and press the button you want for it.")
                 .font(.caption).foregroundStyle(controller == nil ? .orange : .secondary)
@@ -147,17 +147,17 @@ private struct PadButtonsSheet: View {
                 }
             }
             HStack {
-                Button("Reset to Defaults") { listening = nil; bindings = PadBindings() }
+                Button("恢复默认") { listening = nil; bindings = PadBindings() }
                     .disabled(bindings.isDefault)
                 if let listening {
-                    Button("Clear Slot") {
+                    Button("清除按键") {
                         bindings.set(listening.action, slot: listening.slot, to: nil)
                         self.listening = nil
                     }
                     .disabled(listening.slot >= bindings[listening.action].count)
                 }
                 Spacer()
-                Button("Done") { listening = nil; done() }.keyboardShortcut(.defaultAction)
+                Button("完成") { listening = nil; done() }.keyboardShortcut(.defaultAction)
             }
         }
         .padding(20)
@@ -187,7 +187,7 @@ private struct PadButtonsSheet: View {
             }
             Image(systemName: "exclamationmark.triangle").foregroundStyle(.orange)
                 .opacity(shared.isEmpty ? 0 : 1)
-                .help("Also used by: " + shared.map(\.label).joined(separator: ", "))
+                .help("同时用于：" + shared.map(\.label).joined(separator: ", "))
         }
     }
 
@@ -195,7 +195,7 @@ private struct PadButtonsSheet: View {
     /// clicked has to be let go first).
     private func sample() {
         let pad = GCController.current ?? GCController.controllers().first
-        controller = pad.map { $0.vendorName ?? "Controller" }
+        controller = pad.map { $0.vendorName ?? "手柄" }
         let now = pad.map(Self.pressed) ?? []
         if let listening, let name = PadBindings.buttons.first(where: { now.contains($0) && !held.contains($0) }) {
             bindings.set(listening.action, slot: listening.slot, to: name)
@@ -265,22 +265,22 @@ private struct CaptureSheet: View {
 
     var body: some View {
         VStack(spacing: 14) {
-            Text("\(action.group): \(action.label)").font(.headline)
+            Text("\(action.group)：\(action.label)").font(.headline)
             CaptureArea { name in done(name) } refuse: { message = $0 }
                 .frame(width: 360, height: 120)
                 .overlay {
                     VStack(spacing: 6) {
-                        Text("Press a key, click a mouse button or turn the wheel here")
-                        if let current { Text("Now: \(KeyLabel.text(current))").foregroundStyle(.secondary) }
+                        Text("在此按下按键、点击鼠标或转动滚轮")
+                        if let current { Text("当前：\(KeyLabel.text(current))").foregroundStyle(.secondary) }
                     }
                     .allowsHitTesting(false)
                 }
                 .background(RoundedRectangle(cornerRadius: 8).fill(.quaternary))
             if let message { Text(message).font(.caption).foregroundStyle(.orange) }
             HStack {
-                Button("Clear") { done(nil) }.disabled(current == nil)
+                Button("清除") { done(nil) }.disabled(current == nil)
                 Spacer()
-                Button("Cancel", action: cancel)
+                Button("取消", action: cancel)
             }
         }
         .padding(20)

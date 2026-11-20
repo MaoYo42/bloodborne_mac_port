@@ -14,7 +14,7 @@ struct BenchmarkResultView: View {
         VStack(alignment: .leading, spacing: 12) {
             Text(result.summary.complete ? "Benchmark results" : "Benchmark stopped").font(.title2.bold())
             if !result.summary.complete {
-                Text("A pass did not finish; the report shows what was measured. The game's logs are in the results folder.")
+                Text("有一轮测试未完成；报告只显示已测到的数据。游戏日志在结果文件夹里。")
                     .font(.callout).foregroundStyle(.secondary)
             }
             ScrollView {
@@ -25,16 +25,16 @@ struct BenchmarkResultView: View {
             .background(Color(nsColor: .textBackgroundColor))
             .clipShape(RoundedRectangle(cornerRadius: 6))
             HStack {
-                Button("Show in Finder", action: runner.showInFinder)
+                Button("在访达中显示", action: runner.showInFinder)
                 Spacer()
                 if copied {
-                    Text("Copied").foregroundStyle(.secondary)
+                    Text("已复制").foregroundStyle(.secondary)
                 }
-                Button("Copy Report") {
+                Button("复制报告") {
                     runner.copyReport()
                     copied = true
                 }
-                Button("Close") { dismiss() }
+                Button("关闭") { dismiss() }
                     .keyboardShortcut(.defaultAction)
             }
         }

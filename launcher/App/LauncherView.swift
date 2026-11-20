@@ -19,10 +19,10 @@ struct LauncherView: View {
             // graph and SwiftUI's accessibility nodes loop on a dependency cycle, printing it
             // forever with the window frozen (#47, sampled by the reporter).
             Picker("", selection: $page) {
-                Text("General").tag(Page.general)
-                Text("Saves & Folders").tag(Page.saves)
-                Text("Advanced").tag(Page.advanced)
-                Text("Controls").tag(Page.controls)
+                Text("常规").tag(Page.general)
+                Text("存档与文件夹").tag(Page.saves)
+                Text("高级").tag(Page.advanced)
+                Text("操作").tag(Page.controls)
             }
             .pickerStyle(.segmented)
             .labelsHidden()
@@ -40,15 +40,15 @@ struct LauncherView: View {
             .disabled(model.running)
             Divider()
             HStack(spacing: 12) {
-                Button("Mods & Cheats…") { ModsWindow.show(launcher: model) }
+                Button("模组与作弊…") { ModsWindow.show(launcher: model) }
                 Text(model.modsSummary).font(.caption).foregroundStyle(.secondary).lineLimit(1)
-                Toggle("Show launcher every time", isOn: $model.config.showLauncher)
+                Toggle("每次启动都显示启动器", isOn: $model.config.showLauncher)
                     .disabled(model.running)
                 UpdateBadge(updater: model.updater)
                 Spacer()
                 // (Folders live on their own page: say why Play is off from any page.)
                 if page != .saves, !model.running, !model.checkingGame, model.gameProblem != nil || model.config.gameDir == nil {
-                    Button("Choose the game folder…") { page = .saves }
+                    Button("选择游戏文件夹…") { page = .saves }
                         .buttonStyle(.link)
                         .foregroundStyle(.red)
                 }
@@ -57,34 +57,34 @@ struct LauncherView: View {
                 } else if let message = model.exitMessage {
                     Text(message).foregroundStyle(.red).lineLimit(2)
                     if model.crashReport != nil {
-                        Button("Crash Report…") { model.showingCrashReport = true }
+                        Button("崩溃报告…") { model.showingCrashReport = true }
                     } else {
-                        Button("Show Log", action: model.showLog)
+                        Button("查看日志", action: model.showLog)
                     }
                 }
                 if model.running && model.canStop {
                     Text(model.stopping ? "Stopping…" : "Game running")
                         .foregroundStyle(.secondary)
                     Button(action: { model.stop() }) {
-                        Label("Stop", systemImage: "stop.fill").frame(minWidth: 80)
+                        Label("停止", systemImage: "stop.fill").frame(minWidth: 80)
                     }
                     .controlSize(.large)
                     .disabled(model.stopping)
-                    .help("Close the running game. Use the game's Exit Game menu first to finish saving.")
+                    .help("关闭正在运行的游戏。请先在游戏内选择「退出游戏」以确保存档完成。")
                 } else {
-                    Button("Benchmark…") { model.startBenchmark() }
+                    Button("性能测试…") { model.startBenchmark() }
                         .controlSize(.large)
                         .disabled(!model.canPlay)
                         .help(model.benchmarkProblem ?? "Measures how the game runs on this Mac: about 6 minutes, with its own save and settings")
                     if model.otherApp != nil {
-                        Button(model.isBetaApp ? "Play Regular Version" : "Play Beta", action: model.playOtherApp)
+                        Button(model.isBetaApp ? "Play Regular Version" : "启动测试版", action: model.playOtherApp)
                             .controlSize(.large)
                             .disabled(model.running)
                             .help(model.isBetaApp ? "Start the regular Bloodborne app's version instead (this window closes)."
                                   : "Start the online play beta (Bloodborne Beta, next to this app) instead; this window closes.")
                     }
                     Button(action: model.play) {
-                        Text(model.running ? "Running…" : model.isBetaApp ? "Play Beta" : "Play").frame(minWidth: 80)
+                        Text(model.running ? "运行中…" : model.isBetaApp ? "启动测试版" : "启动").frame(minWidth: 80)
                     }
                     .keyboardShortcut(.defaultAction)
                     .controlSize(.large)
@@ -117,79 +117,79 @@ struct LauncherView: View {
     private var general: some View {
         HStack(alignment: .top, spacing: 0) {
             Form {
-                Section("Display") {
-                    Toggle("Ultrawide or 16:10", isOn: $model.settings.ultrawide)
+                Section("显示") {
+                    Toggle("超宽或 16:10", isOn: $model.settings.ultrawide)
                     if model.settings.ultrawide {
-                        Picker("Resolution", selection: $model.settings.wideOutput) {
+                        Picker("分辨率", selection: $model.settings.wideOutput) {
                             ForEach(Resolution.ultrawideOutputs, id: \.self) { Text(Resolution.wideLabel($0)).tag($0) }
                         }
                         if let warning = Resolution.ultrawideMemoryWarning(model.settings.wideOutput,
                             memoryBytes: ProcessInfo.processInfo.physicalMemory) {
                             Text(warning).font(.caption).foregroundStyle(.orange)
                         }
-                        Text("Native resolution. Uses your existing game UI; no UI files are installed.")
+                        Text("原生分辨率。沿用游戏自带的界面，不安装任何 UI 文件。")
                             .font(.caption).foregroundStyle(.secondary)
                     } else {
-                        Picker("Output resolution", selection: $model.settings.output) {
+                        Picker("输出分辨率", selection: $model.settings.output) {
                             ForEach(model.outputChoices, id: \.self) { Text($0.description).tag($0) }
                         }
                     }
-                    Picker("Window", selection: $model.settings.fullscreen) {
-                        Text("Windowed").tag(false)
-                        Text("Full screen").tag(true)
+                    Picker("窗口", selection: $model.settings.fullscreen) {
+                        Text("窗口模式").tag(false)
+                        Text("全屏").tag(true)
                     }
                     .pickerStyle(.segmented)
                     if model.showsDisplayChoice {
-                        Picker("Display", selection: $model.settings.display) {
-                            Text("Main display").tag(String?.none)
+                        Picker("显示", selection: $model.settings.display) {
+                            Text("主显示器").tag(String?.none)
                             ForEach(model.displayChoices) { Text($0.name).tag(Optional($0.uuid)) }
                         }
-                        Text("The game opens on this display, in a window or full screen. If it isn't connected, the main display is used.")
+                        Text("游戏在该显示器上以窗口或全屏打开。若未连接，则使用主显示器。")
                             .font(.caption).foregroundStyle(.secondary)
                     }
-                    Picker("Frame rate cap", selection: $model.settings.frameCap) {
+                    Picker("帧率上限", selection: $model.settings.frameCap) {
                         ForEach(FrameCap.allCases) { Text($0.label).tag($0) }
                     }
                     .pickerStyle(.segmented)
                     if model.settings.frameCap.rawValue > 60 {
-                        Text("Above 60 FPS is experimental: the game was made for 30. 120 needs a 120 Hz display.")
+                        Text("超过 60 帧属于实验性功能：游戏原生按 30 帧设计。120 帧需要 120Hz 显示器。")
                             .font(.caption).foregroundStyle(.secondary)
                     }
-                    Picker("Game timing", selection: $model.settings.gameTiming) {
+                    Picker("游戏时序", selection: $model.settings.gameTiming) {
                         ForEach(GameTiming.allCases) { Text($0.label).tag($0) }
                     }
                     .pickerStyle(.segmented)
                     .disabled(!model.settings.frameCap.hasFixedSteps)
                     Text(model.settings.frameCap.hasFixedSteps
-                         ? "Fixed steps: the game advances the same amount every frame, as on the PS4. If a scene can't hold the cap it slows down a little. Variable: keeps full speed when frames are late, but uneven frames can drop you through moving lifts and floors. Applies at the next start."
+                         ? "固定步长：每帧推进相同的时间，与 PS4 一致。若场景撑不住帧率上限，会略微变慢。可变：掉帧时保持原速，但帧间隔不均可能让你穿过移动的电梯和地板。下次启动生效。"
                          : "\(model.settings.frameCap.label) FPS always uses variable timing: there is no fixed-step patch for it. Uneven frames can drop you through moving lifts.")
                         .font(.caption).foregroundStyle(.secondary)
                 }
-                Section("Upscaler") {
+                Section("缩放器") {
                     if model.settings.ultrawide {
-                        Text("Ultrawide runs at the selected native resolution, with upscaling off.")
+                        Text("超宽模式下按所选原生分辨率运行，且关闭缩放。")
                             .font(.caption).foregroundStyle(.secondary)
                     }
-                    Picker("Upscaler", selection: $model.settings.upscaler) {
+                    Picker("缩放器", selection: $model.settings.upscaler) {
                         ForEach(model.upscalerChoices) { Text($0.label).tag($0) }
                     }
                     .disabled(model.settings.ultrawide)
                     if model.settings.upscaler == .metalfx_spatial {
-                        Text("Spatial: lighter on the GPU, shimmers more in motion.")
+                        Text("空间缩放：GPU 负担更轻，运动时闪烁更明显。")
                             .font(.caption).foregroundStyle(.secondary)
                     } else if model.settings.upscaler == .metalfx {
-                        Text("MetalFX temporal: recommended for a steadier image in motion.")
+                        Text("MetalFX 时域缩放：推荐，运动画面更稳定。")
                             .font(.caption).foregroundStyle(.secondary)
                     }
-                    Picker("Quality", selection: $model.settings.preset) {
+                    Picker("质量", selection: $model.settings.preset) {
                         ForEach(Resolution.presetNames.indices, id: \.self) { Text(Resolution.presetNames[$0]).tag($0) }
                     }
                     .disabled(model.settings.ultrawide || !model.settings.upscaler.usesPreset)
-                    LabeledContent("Renders", value: "\(model.settings.renderSize) → \(model.settings.displayOutput)")
+                    LabeledContent("渲染尺寸", value: "\(model.settings.renderSize) → \(model.settings.displayOutput)")
                     if model.settings.upscaler != .off {
-                        Toggle("Sharpening", isOn: $model.settings.sharpen)
+                        Toggle("锐化", isOn: $model.settings.sharpen)
                         if model.settings.sharpen {
-                            Slider(value: $model.settings.sharpness, in: 0...2) { Text("Strength") }
+                            Slider(value: $model.settings.sharpness, in: 0...2) { Text("强度") }
                         }
                     }
                 }
@@ -199,11 +199,11 @@ struct LauncherView: View {
                 if !model.isBetaApp {
                     onlineBetaInvite
                 }
-                Section("Effects") {
+                Section("特效") {
                     ForEach(GameSettings.visualEffects) { effect in
                         Toggle(effect.label, isOn: effectBinding(effect.key))
                     }
-                    Toggle("Show FPS", isOn: $model.settings.showFPS)
+                    Toggle("显示帧率", isOn: $model.settings.showFPS)
                 }
             }
             .formStyle(.grouped)
@@ -212,25 +212,25 @@ struct LauncherView: View {
 
     /// The regular app's invitation to the online play beta (Bloodborne Beta.app next to it).
     @ViewBuilder private var onlineBetaInvite: some View {
-        Section("Online play (beta)") {
+        Section("联机游玩（测试版）") {
             if model.otherApp != nil {
-                Label("Bloodborne Beta is installed next to this app", systemImage: "checkmark.circle.fill")
+                Label("Bloodborne 测试版已安装在本应用旁边", systemImage: "checkmark.circle.fill")
                     .foregroundStyle(.green)
-                Text("Play Beta (below) starts the online beta; Play starts this version, as before.")
+                Text("「启动测试版」运行联机测试版；「启动」仍然运行当前版本。")
                     .font(.caption).foregroundStyle(.secondary)
-                Button("Leave the Beta…") { model.setOnlineBeta(false) }
+                Button("退出测试版…") { model.setOnlineBeta(false) }
             } else if model.onlineBeta {
-                Text("You joined the beta, but it isn't installed yet.")
-                Button("Download the Beta…", action: model.checkForUpdatesNow)
+                Text("你已加入测试版，但尚未安装。")
+                Button("下载测试版…", action: model.checkForUpdatesNow)
                     .buttonStyle(.borderedProminent)
-                Button("Leave the Beta") { model.setOnlineBeta(false) }
+                Button("退出测试版") { model.setOnlineBeta(false) }
                     .buttonStyle(.link)
             } else {
-                Label("Online play is here, as a beta", systemImage: "globe")
+                Label("联机功能已上线（测试版）", systemImage: "globe")
                     .font(.headline)
-                Text("Co-op with the bells, messages, bloodstains and ghosts through a community server. It installs as a second app, Bloodborne Beta: **this version stays as it is and stays playable**, and you choose which one to start. Your saves are backed up before every beta launch.")
+                Text("通过社区服务器实现摇铃合作、留言、血迹与亡魂。它会作为第二个应用「Bloodborne 测试版」安装：**当前版本保持原样、照常可玩**，由你选择启动哪一个。每次启动测试版前都会自动备份存档。")
                     .font(.callout)
-                Button("Join the Beta…") { model.setOnlineBeta(true) }
+                Button("加入测试版…") { model.setOnlineBeta(true) }
                     .buttonStyle(.borderedProminent)
                     .disabled(model.running)
             }
@@ -243,74 +243,74 @@ struct LauncherView: View {
         let temporal = upscaler != .off && upscaler != .taa // FSR and MetalFX use the reactive mask
         return HStack(alignment: .top, spacing: 0) {
             Form {
-                Section("Detail") {
-                    Picker("Model detail", selection: $model.settings.modelDetail) {
+                Section("详情") {
+                    Picker("模型细节", selection: $model.settings.modelDetail) {
                         ForEach(ModelDetail.allCases) { Text($0.label).tag($0) }
                     }
-                    Text("Distance at which characters and objects switch to simpler models.")
+                    Text("角色和物体切换到简化模型的距离。")
                         .font(.caption).foregroundStyle(.secondary)
-                    Picker("Live resolution changes", selection: $model.settings.liveResolution) {
+                    Picker("实时分辨率", selection: $model.settings.liveResolution) {
                         ForEach(LiveResolution.allCases) { Text($0.label).tag($0) }
                     }
                     .pickerStyle(.segmented)
-                    Text("On: output resolution and quality change in the game without a restart, but post-processing stays at 1080p (slower). Off: everything renders at the chosen size. Scene resolutions above 1080p always use it.")
+                    Text("开：游戏中可直接改输出分辨率和画质，无需重启，但后处理固定 1080p（更慢）。关：全部按所选尺寸渲染。场景分辨率高于 1080p 时总是启用。")
                         .font(.caption).foregroundStyle(.secondary)
-                    Toggle("Avoid white scenes (MetalFX)", isOn: $model.settings.metalfxWhiteSceneFix)
-                    Text("For MetalFX output above 1080p. Keeps post-processing at 1080p to avoid white scenes, but can reduce performance. Requires a restart.")
+                    Toggle("避免白屏（MetalFX）", isOn: $model.settings.metalfxWhiteSceneFix)
+                    Text("用于 1080p 以上的 MetalFX 输出。把后处理保持在 1080p 以避免白屏，但可能降低性能。需要重启。")
                         .font(.caption).foregroundStyle(.secondary)
                 }
-                Section("Shader compilation") {
-                    Picker("New shaders", selection: $model.settings.shaderCompile) {
+                Section("着色器编译") {
+                    Picker("新着色器", selection: $model.settings.shaderCompile) {
                         ForEach(ShaderCompile.allCases) { Text($0.label).tag($0) }
                     }
-                    Text("Shaders the game hasn't used on this Mac before compile in the background. Shaders seen before load at start either way.")
+                    Text("本机从未用过的着色器会在后台编译；见过的着色器在启动时直接加载。")
                         .font(.caption).foregroundStyle(.secondary)
                 }
-                Section("Performance") {
-                    Toggle("Texture compression", isOn: $model.settings.textureCompression)
-                    Text("Lets the GPU compress the game's textures and render targets without any loss of quality. They take less memory bandwidth, which is the main limit on base and Pro chips: up to 40% more FPS there, less on Max and Ultra chips. Turn it off if you see wrong colours or broken textures. Applies at the next start.")
+                Section("性能") {
+                    Toggle("纹理压缩", isOn: $model.settings.textureCompression)
+                    Text("让 GPU 无损压缩游戏纹理和渲染目标，占用更少显存带宽——这是基础款与 Pro 芯片的主要瓶颈，最高可提升 40% 帧率（Max/Ultra 提升较小）。若出现颜色异常或纹理破损请关闭。下次启动生效。")
                         .font(.caption).foregroundStyle(.secondary)
                 }
-                Section("Startup and debugging") {
-                    Toggle("Skip intro videos", isOn: effectBinding("skip_intro"))
-                    Toggle("Metal Performance HUD", isOn: $model.settings.metalHUD)
-                        .help("Apple's Metal HUD: FPS, GPU time and frame pacing, top right")
+                Section("启动与调试") {
+                    Toggle("跳过开场视频", isOn: effectBinding("skip_intro"))
+                    Toggle("Metal 性能面板", isOn: $model.settings.metalHUD)
+                        .help("Apple Metal 面板：帧率、GPU 耗时与帧节奏，显示在右上角")
                     ForEach(GameSettings.debugEffects) { effect in
                         Toggle(effect.label, isOn: effectBinding(effect.key))
                     }
-                    Text("Free camera: hold Cross and press L3 (keyboard: Space + Z). Debug menu: left touchpad / Tab; needs DbgFont14h.ccm and DbgFont14h.tpf in dvdroot_ps4/font from Nexus mod #253.")
+                    Text("自由相机：按住 × 再按 L3（键盘：空格 + Z）。调试菜单：触摸板左侧 / Tab；需要把 Nexus 模组 #253 里的 DbgFont14h.ccm 和 DbgFont14h.tpf 放进 dvdroot_ps4/font。")
                         .font(.caption).foregroundStyle(.secondary)
                 }
             }
             .formStyle(.grouped)
             Form {
-                Section("Upscaler") {
+                Section("缩放器") {
                     if upscaler == .off {
-                        Text("Choose an upscaler on the General tab to adjust these options.")
+                        Text("请先在「常规」页选择缩放器，才能调整这些选项。")
                             .font(.caption).foregroundStyle(.secondary)
                     }
                     Group {
-                        Toggle("Subpixel jitter", isOn: $model.settings.jitter)
-                            .help("Offsets each frame by a fraction of a pixel so the upscaler gathers more detail over time.")
-                        Toggle("Character motion vectors", isOn: $model.settings.objectMotion)
-                            .help("Precise vectors for animated objects: clothing and weapons break up less in motion.")
+                        Toggle("子像素抖动", isOn: $model.settings.jitter)
+                            .help("每帧偏移不到一个像素，让缩放器随时间累积更多细节。")
+                        Toggle("角色运动矢量", isOn: $model.settings.objectMotion)
+                            .help("为动态物体提供精确矢量：衣物和武器在运动中更少破碎。")
                     }
                     .disabled(upscaler == .off)
                 }
-                Section("Reactive mask") {
+                Section("反应遮罩") {
                     if !temporal {
                         Text(upscaler == .taa ? "TAA doesn't use a reactive mask. Choose FSR or MetalFX to adjust it."
                                               : "Choose FSR or MetalFX on the General tab to adjust these options.")
                             .font(.caption).foregroundStyle(.secondary)
                     }
                     Group {
-                        Toggle("Enable mask", isOn: $model.settings.reactive)
-                        Text("Marks transparent effects (particles, haze) so the upscaler relies less on previous frames. Less trailing behind effects, but shimmering returns beneath them.")
+                        Toggle("启用遮罩", isOn: $model.settings.reactive)
+                        Text("标记透明特效（粒子、雾气），减少缩放器对前帧的依赖。特效拖影更少，但其下方会重新出现闪烁。")
                             .font(.caption).foregroundStyle(.secondary)
                         Group {
-                            Slider(value: $model.settings.reactiveScale, in: 0...4) { Text("Scale") }
-                            Slider(value: $model.settings.reactiveThreshold, in: 0...1) { Text("Threshold") }
-                            Slider(value: $model.settings.reactiveMax, in: 0...1) { Text("Maximum") }
+                            Slider(value: $model.settings.reactiveScale, in: 0...4) { Text("强度") }
+                            Slider(value: $model.settings.reactiveThreshold, in: 0...1) { Text("阈值") }
+                            Slider(value: $model.settings.reactiveMax, in: 0...1) { Text("最大") }
                         }
                         .disabled(!model.settings.reactive)
                     }
@@ -338,8 +338,8 @@ struct FolderRow: View {
             HStack {
                 Text(title)
                 Spacer()
-                Button("Choose…", action: choose)
-                Button("Reset to Default", action: reset)
+                Button("选择…", action: choose)
+                Button("恢复默认", action: reset)
             }
             Text(path).font(.caption).foregroundStyle(.secondary).textSelection(.enabled)
                 .lineLimit(1).truncationMode(.middle).help(path)
@@ -359,9 +359,9 @@ private struct CrashReportView: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
-            Text("Bloodborne stopped").font(.title2.bold())
+            Text("Bloodborne 已停止").font(.title2.bold())
             Text(report.summary)
-            Text("Please report it so it can be fixed: Report on GitHub opens a new issue with this report filled in, and shows a diagnostics zip (the full log and macOS's crash reports) to drag onto it. Nothing is sent until you submit the issue. Your home folder is shown as ~; other paths (a drive under /Volumes) appear as they are.")
+            Text("请提交报告以便修复：「在 GitHub 上反馈」会打开一个已填好内容的新 issue，并提供一个诊断压缩包（完整日志与 macOS 崩溃报告）供你拖入。在你提交之前不会发送任何内容。你的主目录会显示为 ~；其他路径（如 /Volumes 下的磁盘）按原样显示。")
                 .font(.callout).foregroundStyle(.secondary)
             ScrollView {
                 Text(report.report)
@@ -375,30 +375,30 @@ private struct CrashReportView: View {
             HStack(spacing: 8) {
                 if model.preparingCrashBundle {
                     ProgressView().controlSize(.small)
-                    Text("Collecting macOS's crash reports and the log…").font(.caption).foregroundStyle(.secondary)
+                    Text("正在收集 macOS 崩溃报告与日志…").font(.caption).foregroundStyle(.secondary)
                 } else if let bundle = model.crashBundle {
                     Image(systemName: "doc.zipper").foregroundStyle(.secondary)
-                    Text("Diagnostics: \(bundle.lastPathComponent)").font(.caption).foregroundStyle(.secondary)
+                    Text("诊断包：\(bundle.lastPathComponent)").font(.caption).foregroundStyle(.secondary)
                         .textSelection(.enabled)
-                    Button("Show in Finder") { model.showCrashBundle(bundle) }.controlSize(.small)
+                    Button("在访达中显示") { model.showCrashBundle(bundle) }.controlSize(.small)
                 }
             }
             HStack {
-                Button("Show Log in Finder", action: model.showLog)
+                Button("在访达中显示日志", action: model.showLog)
                 Spacer()
                 if copied {
-                    Text("Copied").foregroundStyle(.secondary)
+                    Text("已复制").foregroundStyle(.secondary)
                 }
-                Button("Copy Report") {
+                Button("复制报告") {
                     model.copyCrashReport()
                     copied = true
                 }
-                Button("Report on GitHub") {
+                Button("在 GitHub 上反馈") {
                     model.reportOnGitHub()
                     copied = true
                 }
                 .disabled(model.preparingCrashBundle) // (a few seconds: the zip goes with the issue)
-                Button("Close") { dismiss() }
+                Button("关闭") { dismiss() }
                     .keyboardShortcut(.defaultAction)
             }
         }

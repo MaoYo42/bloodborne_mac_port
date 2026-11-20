@@ -7,11 +7,11 @@ struct UpdateBadge: View {
 
     var body: some View {
         if let update = updater.available {
-            Button("Version \(update.version.text) is available") { updater.showing = true }
+            Button("新版本 \(update.version.text) 已发布") { updater.showing = true }
                 .buttonStyle(.link)
                 .font(.caption)
         } else {
-            Text("Version \(updater.currentText)").font(.caption).foregroundStyle(.secondary)
+            Text("版本 \(updater.currentText)").font(.caption).foregroundStyle(.secondary)
                 .textSelection(.enabled)
         }
     }
@@ -26,19 +26,19 @@ struct UpdateView: View {
         VStack(alignment: .leading, spacing: 12) {
             content
             Divider()
-            Toggle("Check for updates automatically", isOn: Binding(
+            Toggle("自动检查更新", isOn: Binding(
                 get: { model.config.checkUpdates == true }, set: { model.setUpdatePreference(automatic: $0) }))
-            Toggle("Include test builds", isOn: Binding(
+            Toggle("包含测试版", isOn: Binding(
                 get: { model.config.testBuilds }, set: { model.setUpdatePreference(testBuilds: $0) }))
-                .help("Also offer pre-releases and test builds: early fixes that may not be finished.")
+                .help("同时提供预发布版和测试版：包含较早的修复，可能尚未完善。")
             if model.isBetaApp {
-                Text("This is the online play beta. It updates to newer betas only; the regular Bloodborne app next to it updates itself. To stop testing, turn the beta off in the regular app's update window.")
+                Text("当前是联机测试版。它只会更新到更新的测试版；旁边的正式版会自行更新。如需停止测试，请在正式版的更新窗口中关闭测试版。")
                     .font(.caption).foregroundStyle(.secondary)
             } else {
-                Toggle("Online play beta (0.7)", isOn: Binding(
+                Toggle("联机测试版（0.7）", isOn: Binding(
                     get: { model.onlineBeta }, set: { model.setOnlineBeta($0) }))
                     .disabled(updater.busy)
-                    .help("Offer the online play beta, installed as a second app (Bloodborne Beta) next to this one: the game's own co-op and messages through a community server. Unfinished.")
+                    .help("提供联机测试版，作为第二个应用（Bloodborne 测试版）安装在本应用旁：通过社区服务器实现游戏自带的合作与留言。尚未完成。")
             }
             buttons
         }
@@ -51,17 +51,17 @@ struct UpdateView: View {
         case .idle, .checking:
             HStack(spacing: 10) {
                 ProgressView().controlSize(.small)
-                Text("Checking for updates…")
+                Text("正在检查更新…")
             }
         case .upToDate:
-            Text("You're up to date").font(.headline)
-            Text("Bloodborne \(updater.currentText) is the newest version available.")
+            Text("已是最新版本").font(.headline)
+            Text("Bloodborne \(updater.currentText) 已是最新版本。")
                 .foregroundStyle(.secondary)
         case let .failed(message):
-            Text("Update").font(.headline)
+            Text("更新").font(.headline)
             Text(message).foregroundStyle(.red).textSelection(.enabled)
         case let .installed(message):
-            Text("Bloodborne Beta is installed").font(.headline)
+            Text("已安装 Bloodborne 测试版").font(.headline)
             Text(message).foregroundStyle(.secondary).textSelection(.enabled)
         case let .available(update), let .downloading(update, _), let .installing(update):
             let besides = update.isBeta && !updater.isBetaApp
@@ -84,7 +84,7 @@ struct UpdateView: View {
             } else if let problem = model.updateInstallProblem {
                 Text(problem).font(.caption).foregroundStyle(.secondary)
             } else if model.running {
-                Text("Quit the game to install the update.").font(.caption).foregroundStyle(.secondary)
+                Text("请退出游戏后再安装更新。").font(.caption).foregroundStyle(.secondary)
             } else {
                 Text(update.isBeta && !updater.isBetaApp
                      ? "Bloodborne Beta is put next to this app; nothing here changes. Your saves and settings stay where they are."
@@ -97,10 +97,10 @@ struct UpdateView: View {
     @ViewBuilder private var buttons: some View {
         HStack {
             if let update = updater.available {
-                Button("Skip This Version", action: model.skipUpdate).disabled(updater.busy)
-                Button("Release Page") { NSWorkspace.shared.open(update.page) }
+                Button("跳过此版本", action: model.skipUpdate).disabled(updater.busy)
+                Button("发布页面") { NSWorkspace.shared.open(update.page) }
                 Spacer()
-                Button("Later") { updater.dismiss() }.keyboardShortcut(.cancelAction).disabled(updater.busy)
+                Button("稍后") { updater.dismiss() }.keyboardShortcut(.cancelAction).disabled(updater.busy)
                 if model.updateInstallProblem == nil {
                     Button(update.isBeta && !updater.isBetaApp ? "Install Beta" : "Install Update",
                            action: model.installUpdate)
@@ -109,7 +109,7 @@ struct UpdateView: View {
                 }
             } else {
                 Spacer()
-                Button("OK") { updater.dismiss() }.keyboardShortcut(.defaultAction)
+                Button("确定") { updater.dismiss() }.keyboardShortcut(.defaultAction)
             }
         }
     }

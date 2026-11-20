@@ -153,7 +153,7 @@ final class ModsModel: ObservableObject {
         alert.messageText = "Move “\(name)” to the Trash?"
         alert.informativeText = "The mod's folder goes to the Trash; you can put it back from there."
         alert.addButton(withTitle: "Move to Trash")
-        alert.addButton(withTitle: "Cancel")
+        alert.addButton(withTitle: "取消")
         guard alert.runModal() == .alertFirstButtonReturn else { return }
         trash(name)
     }
@@ -301,9 +301,9 @@ struct ModsView: View {
     var body: some View {
         VStack(spacing: 0) {
             Picker("", selection: $page) {
-                Text("Mods").tag(Page.mods)
-                Text("Cheats & Tweaks").tag(Page.cheats)
-                Text("Patch Files").tag(Page.patches)
+                Text("模组").tag(Page.mods)
+                Text("作弊与调整").tag(Page.cheats)
+                Text("补丁文件").tag(Page.patches)
             }
             .pickerStyle(.segmented)
             .labelsHidden()
@@ -334,7 +334,7 @@ struct ModsView: View {
 
     private var modsPage: some View {
         VStack(alignment: .leading, spacing: 10) {
-            Text("Mods are merged when the game starts, without changing the game files. Mods lower in the list load later and win when two replace the same file. Drag to reorder.")
+            Text("模组在游戏启动时合并，不会修改游戏文件。列表中越靠下的模组加载越晚，两个模组替换同一文件时以靠下的为准。可拖动排序。")
                 .font(.callout).foregroundStyle(.secondary)
                 .fixedSize(horizontal: false, vertical: true)
             problem(model.modsProblem)
@@ -343,7 +343,7 @@ struct ModsView: View {
                     ModRow(mod: mod, enabled: Binding(get: { mod.enabled }, set: { model.setEnabled(mod.name, $0) }))
                         .tag(mod.name)
                         .contextMenu {
-                            Button("Show in Finder") { NSWorkspace.shared.activateFileViewerSelecting([model.folder(mod.name)]) }
+                            Button("在访达中显示") { NSWorkspace.shared.activateFileViewerSelecting([model.folder(mod.name)]) }
                         }
                 }
                 .onMove { model.move(fromOffsets: $0, toOffset: $1) }
@@ -351,24 +351,24 @@ struct ModsView: View {
             .listStyle(.bordered(alternatesRowBackgrounds: true))
             .overlay {
                 if model.mods.isEmpty {
-                    Text("No mods yet. Add a mod's folder or .zip, or put mod folders in the mods folder.")
+                    Text("还没有模组。可添加模组文件夹或 .zip，或把模组文件夹放进模组目录。")
                         .foregroundStyle(.secondary).multilineTextAlignment(.center).padding()
                 }
             }
             HStack {
-                Button("Add Mod…", action: model.addMods).disabled(model.importing)
+                Button("添加模组…", action: model.addMods).disabled(model.importing)
                 if model.importing { ProgressView().controlSize(.small) }
-                Button("Remove…", action: model.removeSelected).disabled(model.selection == nil)
-                Button("Show in Finder", action: model.showInFinder).disabled(model.selection == nil)
+                Button("移除…", action: model.removeSelected).disabled(model.selection == nil)
+                Button("在访达中显示", action: model.showInFinder).disabled(model.selection == nil)
                 Button { if let s = model.selection { model.move(s, by: -1) } } label: { Image(systemName: "chevron.up") }
-                    .help("Load earlier").disabled(!model.canMove(by: -1))
+                    .help("提前加载").disabled(!model.canMove(by: -1))
                 Button { if let s = model.selection { model.move(s, by: 1) } } label: { Image(systemName: "chevron.down") }
-                    .help("Load later (wins conflicts)").disabled(!model.canMove(by: 1))
+                    .help("延后加载（冲突时优先）").disabled(!model.canMove(by: 1))
                 Spacer()
-                Button("Open Mods Folder", action: model.openModsFolder)
+                Button("打开模组文件夹", action: model.openModsFolder)
             }
             if !model.conflicts.isEmpty {
-                Text("Conflicts").font(.headline)
+                Text("冲突").font(.headline)
                 ScrollView {
                     VStack(alignment: .leading, spacing: 2) {
                         ForEach(model.conflicts) { conflict in
@@ -388,7 +388,7 @@ struct ModsView: View {
     private var cheatsPage: some View {
         Form {
             if launcher.running {
-                Text("The game is running: these apply at the next start, change them once it has ended.")
+                Text("游戏正在运行：这些设置在下次启动时生效，请等游戏结束后再修改。")
                     .font(.caption).foregroundStyle(.secondary)
             }
             if let problem = model.patchesProblem {
@@ -397,7 +397,7 @@ struct ModsView: View {
             ForEach(Cheats.grouped(model.cheats), id: \.group) { entry in
                 Section(entry.group) {
                     if entry.group == "Cheats" {
-                        Text("Cheats change the game's code. Your save is backed up before the first launch with a new set of mods or cheats.")
+                        Text("作弊会修改游戏代码。首次使用新的模组或作弊组合启动前，会自动备份存档。")
                             .font(.caption).foregroundStyle(.orange)
                     }
                     ForEach(entry.cheats) { cheat in
@@ -415,7 +415,7 @@ struct ModsView: View {
                 }
             }
             Section {
-                Text("Applies at the next start. Options that can't be combined turn each other off.")
+                Text("下次启动生效。互斥的选项会互相关闭。")
                     .font(.caption).foregroundStyle(.secondary)
             }
         }
@@ -426,14 +426,14 @@ struct ModsView: View {
 
     private var patchesPage: some View {
         VStack(alignment: .leading, spacing: 10) {
-            Text("Patches from other sources' patch files, applied at the next start. Only patches for app version 01.09 (the version this port runs) are listed.")
+            Text("来自其他来源补丁文件的补丁，下次启动生效。只列出适用于 01.09 版本（本移植所用版本）的补丁。")
                 .font(.callout).foregroundStyle(.secondary)
                 .fixedSize(horizontal: false, vertical: true)
             problem(model.patchesProblem)
             if model.external.isEmpty {
                 VStack(spacing: 8) {
-                    Text("No patch files").font(.headline)
-                    Text("Put shadPS4 or GoldHEN patch files (.xml) for Bloodborne, app version 01.09, in the patches folder: their patches show up here to turn on or off. The port's own patches (graphics, frame rate and the cheats) are built in.")
+                    Text("没有补丁文件").font(.headline)
+                    Text("把适用于 Bloodborne 01.09 的 shadPS4 或 GoldHEN 补丁文件（.xml）放进补丁文件夹，其中的补丁会显示在这里供你开关。本移植自带的补丁（画质、帧率与作弊）已内置。")
                         .foregroundStyle(.secondary).multilineTextAlignment(.center)
                         .fixedSize(horizontal: false, vertical: true)
                 }
@@ -459,7 +459,7 @@ struct ModsView: View {
             }
             HStack {
                 Spacer()
-                Button("Open Patches Folder", action: model.openPatchesFolder)
+                Button("打开补丁文件夹", action: model.openPatchesFolder)
             }
         }
         .padding()

@@ -12,7 +12,7 @@ struct SavesView: View {
     var body: some View {
         HStack(alignment: .top, spacing: 0) {
             Form {
-                Section("Folders") {
+                Section("文件夹") {
                     FolderRow(title: "Game folder", path: model.config.gameDir?.path ?? "Not chosen",
                               problem: model.checkingGame ? nil : model.gameProblem,
                               choose: model.chooseGameFolder, reset: model.resetGameFolder)
@@ -22,8 +22,8 @@ struct SavesView: View {
                               choose: model.chooseBackupFolder, reset: model.resetBackupFolder)
                 }
                 if model.isBetaApp {
-                    Section("Beta saves") {
-                        Toggle("Beta uses its own copy of the saves", isOn: Binding(
+                    Section("测试版存档") {
+                        Toggle("测试版使用独立的存档副本", isOn: Binding(
                             get: { model.betaOwnSaves }, set: { model.setBetaOwnSaves($0) }))
                         Text(model.betaOwnSaves
                              ? "The beta plays its own copy: progress here (co-op too) doesn't reach the regular version, and the beta can't harm its saves."
@@ -34,13 +34,13 @@ struct SavesView: View {
             }
             .formStyle(.grouped)
             Form {
-                Section("Save backups") {
+                Section("存档备份") {
                     HStack {
                         Button(model.backingUp ? "Backing Up…" : "Back Up Now", action: model.backUpNow)
                             .disabled(model.backingUp)
                         if model.backingUp { ProgressView().controlSize(.small) }
                         Spacer()
-                        Button("Show in Finder") {
+                        Button("在访达中显示") {
                             if let entry = selected { NSWorkspace.shared.activateFileViewerSelecting([entry.folder]) }
                             else { NSWorkspace.shared.open(model.backupDir) }
                         }
@@ -59,13 +59,13 @@ struct SavesView: View {
                     }
                     .frame(minHeight: 220)
                     HStack {
-                        Button("Delete…") { if let entry = selected { model.deleteBackup(entry) } }
+                        Button("删除…") { if let entry = selected { model.deleteBackup(entry) } }
                             .disabled(selected == nil)
                         Spacer()
-                        Button("Restore…") { if let entry = selected { model.restoreBackup(entry) } }
+                        Button("恢复…") { if let entry = selected { model.restoreBackup(entry) } }
                             .disabled(selected == nil)
                     }
-                    Text("Made automatically before every beta launch, the first launch of a new version and the first with new mods or cheats (the newest \(SaveBackup.keep) of those stay), or with Back Up Now (kept until you delete them).")
+                    Text("在每次启动测试版、首次启动新版本、首次使用新模组或作弊时自动创建（保留最新 \(SaveBackup.keep) 份），也可用「立即备份」手动创建（保留到你删除为止）。")
                         .font(.caption).foregroundStyle(.secondary)
                 }
             }

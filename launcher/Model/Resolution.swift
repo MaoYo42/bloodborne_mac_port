@@ -58,7 +58,7 @@ enum Resolution {
         return "This resolution may exceed available graphics memory on Macs with less than 24 GB of memory, causing slowdowns or crashes. Try a smaller resolution of the same shape if this happens."
     }
     /// Upscaler quality levels (bbport_settings.cpp PresetName / PresetScale).
-    static let presetNames = ["Native AA", "Quality", "Balanced", "Performance", "Ultra Performance"]
+    static let presetNames = ["原生 AA", "质量", "平衡", "性能", "极致性能"]
     static let presetScales = [1.0, 1.5, 1.7, 2.0, 3.0]
 
     /// The scene size the game renders for an output and quality level: even sizes, rounded as
